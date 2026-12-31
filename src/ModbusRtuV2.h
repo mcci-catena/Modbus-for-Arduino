@@ -187,6 +187,7 @@ public:
         NO_REPLY                  = -6,
         RUNT_PACKET               = -7,
         ILLEGAL_DEVICE_ADDRESS    = -8,
+        BAD_REPLY                 = -9,
         };
 
 
@@ -250,6 +251,8 @@ private:
     uint32_t u32time, u32timeOut;
     Error lastError;
     uint8_t u8regsize;
+    uint8_t u8reqId, u8reqFct;  //!< device and function of the pending query
+    uint16_t u16reqCount;       //!< register count of the pending query
 
     void init(uint8_t u8id, uint8_t u8txenpin, uint8_t u8rxenpin);
     void init(uint8_t u8id, uint8_t u8txenpin);
