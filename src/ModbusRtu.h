@@ -115,6 +115,7 @@ enum ERR_LIST : int16_t
     ERR_NO_REPLY                  = int16_t(McciCatena::Modbus::Error::NO_REPLY),
     ERR_RUNT_PACKET               = int16_t(McciCatena::Modbus::Error::RUNT_PACKET),
     ERR_ILLEGAL_DEVICE_ADDRESS    = int16_t(McciCatena::Modbus::Error::ILLEGAL_DEVICE_ADDRESS),
+    ERR_BAD_REPLY                 = int16_t(McciCatena::Modbus::Error::BAD_REPLY),
 };
 
 enum

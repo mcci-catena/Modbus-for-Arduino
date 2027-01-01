@@ -291,6 +291,9 @@ Modbus::Error Modbus::query( modbus_datagram_t &datagram )
     if ((datagram.u8id==0) || (datagram.u8id>247)) return Error::ILLEGAL_DEVICE_ADDRESS;
 
     au16regs = datagram.au16reg;
+    u8reqId = datagram.u8id;
+    u8reqFct = datagram.u8fct;
+    u16reqCount = datagram.u16CoilsNo;
 
     // datagram header
     au8Buffer[ unsigned(ModbusMessageOffset::ID) ]         = datagram.u8id;
@@ -798,6 +801,14 @@ Modbus::Error Modbus::validateAnswer()
         return Error::BAD_CRC;
     }
 
+    // the reply must come from the device we asked, for the function we asked.
+    if (au8Buffer[ unsigned(ModbusMessageOffset::ID) ] != u8reqId ||
+        (au8Buffer[ unsigned(ModbusMessageOffset::FUNC) ] & 0x7F) != u8reqFct)
+    {
+        u16errCnt ++;
+        return Error::BAD_REPLY;
+    }
+
     // check exception
     if ((au8Buffer[ unsigned(ModbusMessageOffset::FUNC) ] & 0x80) != 0)
     {
@@ -819,6 +830,17 @@ Modbus::Error Modbus::validateAnswer()
     {
         u16errCnt ++;
         return Error::ILLEGAL_MB_FUNCTION;
+    }
+
+    // a register read must return exactly the registers we asked for.
+    if (ModbusFunction(u8reqFct) == ModbusFunction::READ_REGISTERS ||
+        ModbusFunction(u8reqFct) == ModbusFunction::READ_INPUT_REGISTER)
+    {
+        if (au8Buffer[2] != u16reqCount * 2 || u8BufferSize != au8Buffer[2] + 5)
+        {
+            u16errCnt ++;
+            return Error::BAD_REPLY;
+        }
     }
 
     return Error::SUCCESS; // OK, no exception code thrown

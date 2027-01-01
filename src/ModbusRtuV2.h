@@ -52,7 +52,7 @@
     (((major) << 24u) | ((minor) << 16u) | ((patch) << 8u) | (local))
 
 /// @brief the version of this library - increment on every addition/deletion
-#define	MCCI_MODBUS_RTU_ARDUINO_VERSION	MCCI_MODBUS_RTU_ARDUINO_VERSION_CALC(0, 5, 0, 0)        /* v0.5.0.0 */
+#define	MCCI_MODBUS_RTU_ARDUINO_VERSION	MCCI_MODBUS_RTU_ARDUINO_VERSION_CALC(0, 5, 1, 1)        /* v0.5.1-pre1 */
 
 /// @brief get major code
 #define	MCCI_MODBUS_RTU_ARDUINO_VERSION_GET_MAJOR(v)	\
@@ -187,6 +187,7 @@ public:
         NO_REPLY                  = -6,
         RUNT_PACKET               = -7,
         ILLEGAL_DEVICE_ADDRESS    = -8,
+        BAD_REPLY                 = -9,
         };
 
 
@@ -250,6 +251,8 @@ private:
     uint32_t u32time, u32timeOut;
     Error lastError;
     uint8_t u8regsize;
+    uint8_t u8reqId, u8reqFct;  //!< device and function of the pending query
+    uint16_t u16reqCount;       //!< register count of the pending query
 
     void init(uint8_t u8id, uint8_t u8txenpin, uint8_t u8rxenpin);
     void init(uint8_t u8id, uint8_t u8txenpin);
